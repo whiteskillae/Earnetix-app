@@ -21,6 +21,37 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: null, // null for Google auth users
   },
+  membership: {
+  status: {
+    type: String,
+    enum: ["pending", "active", "cancelled", "expired"],
+    default: "pending",
+  },
+  plan: {
+    type: String,
+    default: null,
+  },
+  billingCycle: {
+    type: String,
+    default: null,
+  },
+  variantId: {
+    type: String,
+    default: null,
+  },
+  lemonSqueezySubscriptionId: {
+    type: String,
+    default: null,
+  },
+  startedAt: {
+    type: Date,
+    default: null,
+  },
+  renewsAt: {
+    type: Date,
+    default: null,
+  },
+},
   username: {
     type: String,
     sparse: true,

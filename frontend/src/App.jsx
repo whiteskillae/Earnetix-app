@@ -21,6 +21,8 @@ const AdminPage = lazy(() => import('./pages/AdminPage'));
 const AnnouncementsPage = lazy(() => import('./pages/AnnouncementsPage'));
 const AdminLoginPage = lazy(() => import('./pages/AdminLoginPage'));
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
+const PricingPage = lazy(() => import('./pages/PricingPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'));
 const ReportPage = lazy(() => import('./pages/ReportPage'));
 const MissionsPage = lazy(() => import('./pages/MissionsPage'));
@@ -36,7 +38,12 @@ import { Link } from 'react-router-dom';
 
 
 // Protected route wrapper
-const ProtectedRoute = ({ children, adminOnly = false, isOnboarding = false }) => {
+ const ProtectedRoute = ({
+  children,
+  adminOnly = false,
+  isOnboarding = false,
+  membershipRequired = true,
+}) => {
   const { user, loading, isAdmin, isRefreshing, isProfileComplete } = useAuth();
   if (loading) return <Loader text="Verifying access..." />;
 
@@ -44,11 +51,19 @@ const ProtectedRoute = ({ children, adminOnly = false, isOnboarding = false }) =
     if (adminOnly) return <AdminLoginPage />;
     return <Navigate to="/login" replace />;
   }
-
   // Force blocked users to logout
-  if (user.isBlocked) {
-    return <Navigate to="/login" replace />;
-  }
+if (user.isBlocked) {
+  return <Navigate to="/login" replace />;
+}
+
+// Membership gate
+if (
+  membershipRequired &&
+  !adminOnly &&
+  user?.membership?.status !== "active"
+) {
+  return <Navigate to="/pricing" replace />;
+}
 
   // Redirect to onboarding if user is in processing stage (Profile or KYC incomplete)
   if (!isOnboarding && user.role !== 'admin' && (user.accountStatus === 'processing' || !isProfileComplete || user.kycStatus === 'none')) {
@@ -145,6 +160,8 @@ const AppRoutes = () => (
       {/* Protected */}
       <Route path="/dashboard" element={<ProtectedRoute><UnifiedDashboard /></ProtectedRoute>} />
       <Route path="/tasks" element={<ProtectedRoute><AppLayout><TasksPage /></AppLayout></ProtectedRoute>} />
+      <Route path="/pricing" element={<ProtectedRoute membershipRequired={false} isOnboarding><AppLayout><PricingPage /></AppLayout></ProtectedRoute>} />
+<Route path="/checkout" element={<ProtectedRoute membershipRequired={false} isOnboarding><AppLayout><CheckoutPage /></AppLayout></ProtectedRoute>} />
       <Route path="/announcements" element={<ProtectedRoute><AppLayout><AnnouncementsPage /></AppLayout></ProtectedRoute>} />
       <Route path="/leaderboard" element={<ProtectedRoute><AppLayout><LeaderboardPage /></AppLayout></ProtectedRoute>} />
       <Route path="/profile" element={<ProtectedRoute><AppLayout><ProfilePage /></AppLayout></ProtectedRoute>} />

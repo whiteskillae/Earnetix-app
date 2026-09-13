@@ -189,5 +189,118 @@ const initialize = () => {
   // Poll every 5 seconds as a fallback, though \`enqueue\` triggers it immediately too.
   setInterval(pollQueue, 5000);
 };
+const sendPaymentNotification = async ({
+  name,
+  email,
+  phone,
+  plan,
+  billingCycle,
+  amount,
+  subscriptionId,
+  paymentDate,
+}) => {
+  const adminEmail =
+    process.env.ADMIN_NOTIFICATION_EMAIL || 'whiteskillae@gmail.com';
+
+  const subject = `EARNETIX - New Membership Payment - ${plan}`;
+
+  const htmlContent = `
+    <div style="font-family:Arial,sans-serif;max-width:650px;margin:auto;padding:24px;">
+      <h2 style="margin-bottom:20px;">New Earnetix Membership Payment</h2>
+
+      <p>A customer has successfully completed a membership payment.</p>
+
+      <table style="width:100%;border-collapse:collapse;">
+        <tr>
+          <td style="padding:8px;font-weight:bold;">Customer Name</td>
+          <td style="padding:8px;">${name || 'Not provided'}</td>
+        </tr>
+
+        <tr>
+          <td style="padding:8px;font-weight:bold;">Email</td>
+          <td style="padding:8px;">${email || 'Not provided'}</td>
+        </tr>
+
+        <tr>
+          <td style="padding:8px;font-weight:bold;">Contact Number</td>
+          <td style="padding:8px;">${phone || 'Not provided'}</td>
+        </tr>
+
+        <tr>
+          <td style="padding:8px;font-weight:bold;">Membership Plan</td>
+          <td style="padding:8px;">${plan}</td>
+        </tr>
+
+        <tr>
+          <td style="padding:8px;font-weight:bold;">Billing</td>
+          <td style="padding:8px;">${billingCycle}</td>
+        </tr>
+
+        <tr>
+          <td style="padding:8px;font-weight:bold;">Amount</td>
+          <td style="padding:8px;">$${amount}</td>
+        </tr>
+
+        <tr>
+          <td style="padding:8px;font-weight:bold;">Subscription ID</td>
+          <td style="padding:8px;">${subscriptionId}</td>
+        </tr>
+
+        <tr>
+          <td style="padding:8px;font-weight:bold;">Payment Date</td>
+          <td style="padding:8px;">${paymentDate}</td>
+        </tr>
+
+        <tr>
+          <td style="padding:8px;font-weight:bold;">Membership Status</td>
+          <td style="padding:8px;"><strong>ACTIVE</strong></td>
+        </tr>
+      </table>
+    </div>
+  `;
+
+  try {
+    if (env.BREVO_API_KEY) {
+      await brevo.transactionalEmails.sendTransacEmail({
+        subject,
+        htmlContent,
+        sender: {
+          name: 'EARNETIX',
+          email: 'whiteskillae@gmail.com',
+        },
+        to: [{ email: adminEmail }],
+      });
+
+      logger.info(
+        `[EmailQueue] Payment notification delivered to ${adminEmail}`
+      );
+
+      return;
+    }
+
+    if (env.SMTP_USER && env.SMTP_PASS) {
+      await transporter.sendMail({
+        from: `"EARNETIX" <${env.SMTP_USER}>`,
+        to: adminEmail,
+        subject,
+        html: htmlContent,
+      });
+
+      logger.info(
+        `[EmailQueue] Payment notification delivered via SMTP to ${adminEmail}`
+      );
+
+      return;
+    }
+
+    throw new Error('No payment notification email provider configured');
+  } catch (error) {
+    logger.error(
+      `[EmailQueue] Payment notification failed: ${error.message}`
+    );
+
+    throw error;
+  }
+};
 
 module.exports = { enqueue, initialize };

@@ -22,9 +22,10 @@ const assignedTaskRoutes = require('./routes/assignedTaskRoutes');
 const kycRoutes = require('./routes/kycRoutes');
 const withdrawalRoutes = require('./routes/withdrawalRoutes');
 const galleryRoutes = require('./routes/galleryRoutes');
+const webhookRoutes = require('./routes/webhookRoutes');
 
 const app = express();
-app.set('trust proxy', true);
+app.set('trust proxy', process.env.NODE_ENV === 'production' ? 1 : false);
 
 // ─── HTTPS ENFORCEMENT (Production) ───────────────────
 if (process.env.NODE_ENV === 'production') {
@@ -97,14 +98,23 @@ app.use(xss());
 app.use(hpp());
 
 // ─── PARSERS ───────────────────────────────────────────
-app.use(express.json({ limit: '10mb' }));
+app.use(
+  express.json({
+    limit: '10mb',
+    verify: (req, res, buf) => {
+      if (req.originalUrl.startsWith('/api/webhooks/lemonsqueezy')) {
+        req.rawBody = Buffer.from(buf);
+      }
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
 
 app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'EARNETIX API is running', timestamp: new Date().toISOString() });
 });
-
+app.use('/api/webhooks', webhookRoutes);
 // ─── RATE LIMITING ─────────────────────────────────────
 app.use('/api', apiLimiter);
 
