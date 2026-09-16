@@ -303,4 +303,4 @@ const sendPaymentNotification = async ({
   }
 };
 
-module.exports = { enqueue, initialize };
+module.exports = { enqueue, initialize, sendPaymentNotification };
