@@ -13,9 +13,6 @@ const numCPUs = os.cpus().length;
 const startWorker = async () => {
   try {
     await connectDB();
-    if (cluster.isMaster || (cluster.isPrimary)) {
-        await seedAdmin();
-    }
     // Initialize email queue — warms up Brevo client & validates API key
     emailQueue.initialize();
     app.listen(PORT, () => {
@@ -29,6 +26,11 @@ const startWorker = async () => {
 
 if (cluster.isMaster || cluster.isPrimary) {
   logger.info(`Master ${process.pid} is running`);
+
+  // Seed initial admin once from the master process
+  connectDB()
+    .then(() => seedAdmin())
+    .catch((err) => logger.error(`Master admin seed error: ${err.message}`));
 
   // Initialize cleanup workers on the master process only
   const { startCleanupWorkers } = require('./services/cleanupService');

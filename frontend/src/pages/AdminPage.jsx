@@ -4,7 +4,7 @@ import { useApi } from '../hooks/useApi';
 import Modal from '../components/common/Modal';
 import Loader from '../components/common/Loader';
 import toast from 'react-hot-toast';
-import { Bell, Plus, Upload, Eye, Zap, Trash2, Edit, ExternalLink } from 'lucide-react';
+import { Bell, Plus, Upload, Eye, Zap, Trash2, ExternalLink } from 'lucide-react';
 
 import AdminLayout from '../components/admin/AdminLayout';
 import AdminDashboard from '../components/admin/AdminDashboard';
@@ -22,7 +22,6 @@ import AdminLogs from '../components/admin/AdminLogs';
 import AnalyticsDashboard from '../components/admin/AnalyticsDashboard';
 
 import ConfirmModal from '../components/common/ConfirmModal';
-import { getDownloadableUrl } from '../utils/cloudinaryHelper';
 
 const AdminPage = () => {
   const { request } = useApi();
@@ -86,7 +85,6 @@ const AdminPage = () => {
     if (tab === 'users') fetchUsers();
     if (tab === 'tasks') fetchTasks();
     if (tab === 'announcements') fetchAnnouncements();
-    if (tab === 'reports') {}; 
   }, [tab, subFilter, subType]);
 
   const fetchDashboard = async () => {
@@ -181,7 +179,7 @@ const AdminPage = () => {
         ? (subType === 'public' ? '/admin/submissions/bulk-reject' : null) // individual bulk not implemented yet in backend
         : (subType === 'public' ? `/admin/submissions/${rejectId}/reject` : `/admin/assigned-tasks/${rejectId}/reject`);
 
-      if (!endpoint) { toast.error('Bulk rejection not supported for individual missions'); return; }
+      if (!endpoint) { toast.error('Bulk rejection not supported for individual missions'); setActionLoading(false); return; }
 
       const payload = isBulk ? { ids: rejectId, reason: rejectReason } : { rejectionReason: rejectReason };
       const method = isBulk ? 'post' : 'put';
@@ -209,7 +207,7 @@ const AdminPage = () => {
         setActionLoading(true);
         try {
           const endpoint = subType === 'public' ? '/admin/submissions/bulk-approve' : null;
-          if (!endpoint) { toast.error('Bulk approval not supported for individual missions'); return; }
+          if (!endpoint) { toast.error('Bulk approval not supported for individual missions'); setActionLoading(false); return; }
           
           await request('post', endpoint, { ids });
           toast.success('Bulk Approval Successful');

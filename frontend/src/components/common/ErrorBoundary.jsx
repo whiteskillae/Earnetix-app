@@ -1,6 +1,5 @@
 import React from 'react';
 import { AlertTriangle, Home, RefreshCw } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 
 class ErrorBoundaryFallback extends React.Component {
   constructor(props) {

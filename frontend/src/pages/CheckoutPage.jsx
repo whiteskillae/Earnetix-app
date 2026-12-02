@@ -33,18 +33,20 @@ const price =
       <h1>
         ${price}
         <span style={{ fontSize: "16px", color: "#9ca3af" }}>
-          {" "}/ month
+          {" "}/ {billing === "yearly" ? "year" : "month"}
         </span>
       </h1>
 
       <p style={{ color: "#9ca3af" }}>
-        Monthly Earnetix membership subscription
+        {billing === "yearly" ? "Yearly" : "Monthly"} Earnetix membership subscription
       </p>
 
       <button
   onClick={() => {
-    window.location.href =
-      "https://earnetix.lemonsqueezy.com/checkout/buy/fd04ef48-04ff-4a85-b97d-7b24765bf7a4";
+    const checkoutUrl = variantId
+      ? `https://earnetix.lemonsqueezy.com/checkout/buy/${variantId}`
+      : "https://earnetix.lemonsqueezy.com/checkout/buy/fd04ef48-04ff-4a85-b97d-7b24765bf7a4";
+    window.location.href = checkoutUrl;
   }}
   style={{
           width: "100%",

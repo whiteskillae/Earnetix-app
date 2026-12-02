@@ -147,8 +147,13 @@ const UnifiedDashboard = () => {
   return <AppLayout><DashboardPage /></AppLayout>;
 };
 
+const AdminRedirect = () => {
+  const { search } = useLocation();
+  return <Navigate to={`/dashboard${search}`} replace />;
+};
+
 const AppRoutes = () => (
-  <Suspense fallback={null}>
+  <Suspense fallback={<Loader fullScreen />}>
     <Routes>
       {/* Auth */}
       <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
@@ -173,8 +178,8 @@ const AppRoutes = () => (
       <Route path="/withdraw" element={<ProtectedRoute><AppLayout><WithdrawalPage /></AppLayout></ProtectedRoute>} />
 
 
-      {/* Admin only (redirect to unified dashboard) */}
-      <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
+      {/* Admin only (redirect to unified dashboard, preserving ?tab=) */}
+      <Route path="/admin" element={<AdminRedirect />} />
 
       {/* Redirects */}
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
